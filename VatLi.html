@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bài Thi Vật lí – Đề minh họa 2025</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: #fff;
+            padding: 28px;
+            border-radius: 14px;
+            box-shadow: 0 8px 24px rgba(0,0,0,.08);
+        }
+
+        h1, h2 {
+            color: #223;
+            margin: 8px 0 16px;
+            text-align: center;
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        button {
+            background: #0b66ff;
+            color: #fff;
+            border: 0;
+            padding: 10px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 6px;
+        }
+
+            button:hover {
+                background: #094dcc;
+            }
+
+        .block {
+            background: #f8fafc;
+            border: 1px solid #e6edf5;
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin: 14px 0;
+        }
+
+        .qtitle {
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .row {
+            margin: 6px 0;
+        }
+
+        .feedback {
+            margin-top: 6px;
+            font-weight: 600;
+        }
+
+        .correct {
+            color: #15803d;
+        }
+
+        .wrong {
+            color: #b91c1c;
+        }
+
+        .muted {
+            color: #667085;
+            font-weight: 500;
+        }
+
+        .grid2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: #eef2ff;
+            color: #3730a3;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid #d6dde8;
+            outline: none;
+        }
+
+        .subtitle {
+            margin: 6px 0 14px;
+            color: #475569;
+            text-align: center;
+        }
+
+        .section-title {
+            margin-top: 22px;
+            font-size: 18px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- ==================== MÀN LÀM BÀI VẬT LÍ ==================== -->
+        <section id="quiz" class="screen active">
+            <h2>🧠 Bài thi Vật lí – Đề minh họa 2025</h2>
+            <p class="subtitle">Thời gian gợi ý: 60 phút. Gồm 3 phần: Đúng/Sai (1–9), Trắc nghiệm (10–20), Tự luận (21–25).</p>
+
+            <div class="section-title">Phần 1. Đúng/Sai (Câu 1–9)</div>
+            <div id="tfContainer"></div>
+
+            <div class="section-title">Phần 2. Trắc nghiệm (Câu 10–20)</div>
+            <div id="mcqContainer"></div>
+
+            <div class="section-title">Phần 3. Tự luận/Điền kết quả (Câu 21–25)</div>
+            <div id="saContainer"></div>
+
+            <div class="center" style="margin-top:18px;">
+                <button id="btnSubmit">Nộp bài</button>
+                <button id="btnReset" type="button" style="background:#475569;">Làm lại</button>
+            </div>
+            <div id="overall" class="center" style="margin-top:12px;"></div>
+        </section>
+    </div>
+
+    <!-- ==================== PHẦN ĐỀ VÀ CHẤM ĐIỂM ==================== -->
+    <script>
+        const TF_QUESTIONS = [
+            // Câu 1
+            {
+                title: "Câu 1. Một vật khối lượng m dao động điều hòa với phương trình x = A cos(ωt + φ).",
+                items: [
+                    "Biên độ dao động của vật là A.",
+                    "Tần số dao động của vật là ω.",
+                    "Pha dao động của vật ở thời điểm t là φ.",
+                    "Cơ năng của vật là W = 2mω²A²."
+                ],
+                ref: "C1"
+            },
+
+            // Câu 2
+            {
+                title: "Câu 2. Cho các nhận định về sóng điện từ.",
+                items: [
+                    "Sóng điện từ không truyền được trong chân không.",
+                    "Tia hồng ngoại là bức xạ điện từ có màu hồng.",
+                    "Ánh sáng nhìn thấy có bản chất là sóng điện từ.",
+                    "Sóng điện từ có hai loại là sóng ngang và sóng dọc."
+                ],
+                ref: "C2"
+            },
+
+            // Câu 3
+            {
+                title: "Câu 3. Mạch kín gồm R mắc với nguồn có suất điện động ξ và điện trở trong r.",
+                items: [
+                    "Bên trong nguồn điện, các điện tích dịch chuyển dưới tác dụng của lực lạ.",
+                    "Suất điện động là đại lượng đặc trưng cho khả năng thực hiện công của nguồn điện.",
+                    "Cường độ dòng điện trong mạch: I = ξ/(R + r).",
+                    "Hiệu điện thế giữa hai cực nguồn luôn bằng U = ξ."
+                ],
+                ref: "C3"
+            },
+
+            // Câu 4
+            {
+                title: "Câu 4. Hai điện tích dương q₁ và q₂ đặt cách nhau r trong chân không.",
+                items: [
+                    "Lực tương tác giữa hai điện tích này là lực đẩy.",
+                    "Lực tương tác tỉ lệ nghịch với khoảng cách r giữa chúng.",
+                    "Điện trường của hệ hai điện tích này là một điện trường đều.",
+                    "Nếu q₁ = q₂ thì cường độ điện trường tại điểm M cách đều hai điện tích luôn bằng 0."
+                ],
+                ref: "C4"
+            },
+
+            // Câu 5
+            {
+                title: "Câu 5. Đồ thị p–V của 0,5 mol khí lí tưởng là một hyperbol (xem hình).",
+                items: [
+                    "Khối khí đang biến đổi theo quá trình đẳng nhiệt.",
+                    "Từ trạng thái (1) → (2): p giảm, V tăng.",
+                    "Thể tích ở trạng thái (2) là 12 lít.",
+                    "Nhiệt độ của khối khí là 300 K."
+                ],
+                ref: "C5"
+            },
+
+            // Câu 6
+            {
+                title: "Câu 6. Cho các nhận định về tia phóng xạ.",
+                items: [
+                    "Tia γ có bản chất là sóng điện từ.",
+                    "Các tia phóng xạ đều bị lệch trong điện trường và từ trường.",
+                    "Chùm tia α là dòng hạt nhân ⁴₂He.",
+                    "Tia β⁻ là dòng electron phóng ra từ lớp vỏ nguyên tử."
+                ],
+                ref: "C6"
+            },
+
+            // Câu 7
+            {
+                title: "Câu 7. Đồng vị ¹⁴C là phóng xạ β⁻, T₁/₂ = 5730 năm. Mẫu than 5 g có độ phóng xạ 53,0 phân rã/phút; cây còn sống: 15,3 (phân rã/phút)/g.",
+                items: [
+                    "Chu kì bán rã là thời gian để lượng chất phóng xạ giảm đi một nửa.",
+                    "¹⁴C khi phóng xạ β⁻ sẽ tạo ra ¹⁴N.",
+                    "Hằng số phóng xạ của ¹⁴C là λ = 1,2×10⁻⁴ s⁻¹.",
+                    "Tuổi của mẫu than nói trên là 2013 năm."
+                ],
+                ref: "C7"
+            },
+
+            // Câu 8
+            {
+                title: "Câu 8. Sóng ngang f=3 Hz, λ=20 cm, A=5 cm; M,N cùng phương truyền, cách nhau d=10 cm.",
+                items: [
+                    "Sóng ngang là sóng truyền theo phương nằm ngang.",
+                    "Bước sóng của sóng này bằng 60 cm/s.",
+                    "Hai phần tử M và N dao động cùng pha với nhau.",
+                    "Khoảng cách lớn nhất giữa M và N là 15 cm."
+                ],
+                ref: "C8"
+            },
+
+            // Câu 9
+            {
+                title: "Câu 9. Cái chảo hợp kim nhôm–đồng, ban đầu 20°C. Bảng số liệu như đề.",
+                items: [
+                    "Nhiệt nóng chảy riêng là nhiệt lượng cần truyền để chất rắn nóng chảy hoàn toàn ở nhiệt độ nóng chảy.",
+                    "Tăng 20→100°C cần Q = 95 860,8 J.",
+                    "Nhiệt dung riêng của chiếc chảo là 832,125 J/(kg·K).",
+                    "Đun nóng chảy hết phần nhôm để thu đồng: cần Q = 1 258 286,4 J."
+                ],
+                ref: "C9"
+            }
+        ];
+
+        /** PHẦN 2 — TRẮC NGHIỆM (Câu 10–20) */
+        const MCQ_QUESTIONS = [
+            // Câu 10–12: chủ đề bình Oxy (trích đề)
+            {
+                title: "Câu 10. Phương án nào sau đây trình bày nguyên tắc sản xuất bình Oxy y tế?",
+                options: [
+                    "A. Tách Oxy từ không khí (chưng cất phân đoạn), nén áp suất cao vào bình thép chất lượng cao.",
+                    "B. Điều chế Oxy trong phòng thí nghiệm bằng kim loại + axit dư, rồi nén vào bình thép.",
+                    "C. Điện phân nước trong công nghiệp, nén đẳng tích vào bình thép.",
+                    "D. Lọc không khí lấy Oxy, hạ nhiệt hóa lỏng Oxy cho vào bình thép."
+                ],
+                ref: "C10"
+            },
+
+            {
+                title: "Câu 11. Vỏ bình thép chứa O₂ ở 7°C, p = 4 atm. Khi p = 1,5 atm thì nhiệt độ bằng",
+                options: ["A. 64,5°C", "B. 44,5°C", "C. 11°C", "D. 25°C"],
+                ref: "C11"
+            },
+
+            {
+                title: "Câu 12. Bơm O₂ chuẩn vào bình 8 L. Sau 2 phút bình đầy ở 24°C và 765 mmHg. ρ(O₂)=1,43 kg/m³. Khối lượng khí bơm vào mỗi giây là",
+                options: ["A. 0,09 g", "B. 0,15 g", "C. 0,23 g", "D. 0,05 g"],
+                ref: "C12"
+            },
+
+            // Câu 13–15: tàu đệm từ EDS
+            {
+                title: "Câu 13. Trong công nghệ tàu đệm từ EDS, các nam châm trên tàu được đặt ở",
+                options: ["A. đáy của tàu đệm từ", "B. vị trí trên cùng", "C. mọi vị trí", "D. phía sau"],
+                ref: "C13"
+            },
+            {
+                title: "Câu 14. Từ Nghiên cứu 1 đến 3, yếu tố nào được giữ không đổi?",
+                options: ["A. Cường độ dòng điện I", "B. Chiều dài L của thanh nam châm", "C. Cảm ứng từ B", "D. Hướng của vận tốc"],
+                ref: "C14"
+            },
+            {
+                title: "Câu 15. Nghiên cứu 3: cần I = 570 A thì B có giá trị",
+                options: ["A. 6×10⁻⁴ T", "B. 8×10⁻⁴ T", "C. 1×10⁻³ T", "D. 2×10⁻³ T"],
+                ref: "C15"
+            },
+
+            // Câu 16–20: ghép cột / tính toán (tạo theo mô tả đề)
+            { title: "Câu 16. Ghép nội dung đúng (khí lí tưởng: phương trình trạng thái/quá trình).", options: ["A", "B", "C", "D", "E", "F"], ref: "C16" },
+            { title: "Câu 17. Nước: c, mol, thể tích… (ghép đáp án A–F).", options: ["A", "B", "C", "D", "E", "F"], ref: "C17" },
+            { title: "Câu 18. Lực từ: F = B I ℓ sinα. (ghép đáp án A–F).", options: ["A", "B", "C", "D", "E", "F"], ref: "C18" },
+            {
+                title: "Câu 19. Con lắc lò xo: k = 40 N/m, m = 0,1 kg, A = 0,10 m. Chọn đáp án A–F tương ứng (tần số góc, vận tốc tại O, thời gian, v.v.).",
+                options: ["A", "B", "C", "D", "E", "F"], ref: "C19"
+            },
+            {
+                title: "Câu 20. Polonium (α), T₁/₂ = 138 ngày. Các câu con 1–4 (A–F).",
+                options: ["A", "B", "C", "D", "E", "F"], ref: "C20"
+            }
+        ];
+
+        /** PHẦN 3 — TỰ LUẬN (Câu 21–25): nhập con số/kết quả */
+        const SA_QUESTIONS = [
+            { title: "Câu 21. Hạt nhân … có bao nhiêu proton? (nhập số nguyên)", ref: "C21" },
+            { title: "Câu 22. Điện tích q đặt trong không khí. Tại điểm cách 20 cm, cường độ điện trường bằng bao nhiêu kV/m?", ref: "C22" },
+            { title: "Câu 23. Đun 2 L nước 20°C sôi còn 1 L. Nước đã nhận bao nhiêu kJ? (c = 4200, Lh = 2,3×10⁶, ρ = 1000 kg/m³).", ref: "C23" },
+            { title: "Câu 24. Khung 100 vòng, mỗi vòng S = 20 cm², quay 90° trong 0,1 s; B = 0,5 T. Tính suất điện động cảm ứng trung bình (V).", ref: "C24" },
+            { title: "Câu 25. Bình 22,4 L chứa 1 mol H₂ và bình 44,8 L chứa 1 mol O₂, áp suất bằng nhau. 〈v²〉_H2 gấp mấy lần 〈v²〉_O2 ?", ref: "C25" }
+        ];
+
+        /* ===========================================================
+           2) RENDER UI
+           ===========================================================*/
+        const tfContainer = document.getElementById("tfContainer");
+        const mcqContainer = document.getElementById("mcqContainer");
+        const saContainer = document.getElementById("saContainer");
+
+        function renderTF() {
+            tfContainer.innerHTML = "";
+            TF_QUESTIONS.forEach((q, qi) => {
+                const div = document.createElement("div");
+                div.className = "block";
+                div.innerHTML = `<div class="qtitle">${q.title}</div>`;
+                q.items.forEach((line, li) => {
+                    const row = document.createElement("div");
+                    row.className = "row grid2";
+                    row.innerHTML = `
+                 <div>${li + 1}. ${line}</div>
+                 <div>
+                   <label><input type="radio" name="tf_${qi}_${li}" value="T"> Đúng</label>
+                   &nbsp;&nbsp;
+                   <label><input type="radio" name="tf_${qi}_${li}" value="F"> Sai</label>
+                   <div class="feedback muted" id="fb_tf_${qi}_${li}"></div>
+                 </div>
+               `;
+                    div.appendChild(row);
+                });
+                tfContainer.appendChild(div);
+            });
+        }
+
+        function renderMCQ() {
+            mcqContainer.innerHTML = "";
+
+            MCQ_QUESTIONS.forEach((q, qi) => {
+                const div = document.createElement("div");
+                div.className = "block";
+
+                // ===== CÂU 16–20 (GHÉP CỘT) =====
+                if (["C16", "C17", "C18", "C19", "C20"].includes(q.ref)) {
+                    div.innerHTML = `<div class="qtitle">${q.title}</div>`;
+
+                    const statementsMap = {
+                        C16: [
+                            "Biểu thức định luật Boyle về quá trình đẳng nhiệt là:",
+                            "Biểu thức định luật Charles về quá trình đẳng áp là:",
+                            "Biểu thức phương trình trạng thái là:",
+                            "Động năng trung bình của một phân tử chất khí có biểu thức là:"
+                        ],
+                        C17: [
+                            "Nhiệt lượng cần cung cấp để 1 kg nước tăng thêm 2K bằng bao nhiêu J?",
+                            "Nhiệt dung riêng của nước tính theo J/mol·K bằng bao nhiêu?",
+                            "Nhiệt lượng cần cung cấp để 1000 lít nước tăng thêm 1K bằng bao nhiêu J?",
+                            "Lượng nước ứng với 1 mol có thể tích bằng bao nhiêu ml?"
+                        ],
+                        C18: [
+                            "Tăng B 2 lần thì lực từ tăng bao nhiêu lần?",
+                            "Tăng ℓ 2 lần và I 2 lần thì lực từ tăng bao nhiêu lần?",
+                            "Khi α = 90°, F = ? × B I ℓ",
+                            "Khi khung dây vuông đặt trong từ trường đều, tổng hợp lực tác dụng lên khung là?"
+                        ],
+                        C19: [
+                            "Tần số góc của dao động bằng bao nhiêu rad/s?",
+                            "Khi qua vị trí cân bằng, tốc độ của vật nhỏ bằng bao nhiêu m/s?",
+                            "Thời gian vật đi từ biên về cân bằng mất bao nhiêu ms?",
+                            "Khoảng thời gian nhỏ nhất giữa hai lần động năng cực đại của vật nhỏ là bao nhiêu ms?"
+                        ],
+                        C20: [
+                            "Hằng số phóng xạ λ bằng bao nhiêu?",
+                            "Sau 138 ngày còn lại bao nhiêu nguyên tử?",
+                            "Sau bao năm số hạt chì sinh ra bằng 63 lần số hạt còn lại?",
+                            "Sau bao tháng khối lượng giảm 10%?"
+                        ]
+                    };
+
+                    const answerColumn = {
+                        C16: [
+                            "A. pV = nRT",
+                            "B. V/T = const",
+                            "C. pV = const",
+                            "D. (3/2)kT",
+                            "E. (đáp án phụ)",
+                            "F. (đáp án phụ)"
+                        ],
+                        C17: [
+                            "A. 18",
+                            "B. 50.2",
+                            "C. 75.24",
+                            "D. 8360",
+                            "E. 4 180 000",
+                            "F. 83 600"
+                        ],
+                        C18: [
+                            "A. 0",
+                            "B. 1",
+                            "C. 2",
+                            "D. 3",
+                            "E. 4",
+                            "F. 5"
+                        ],
+                        C19: [
+                            "A. 1",
+                            "B. 2",
+                            "C. 9",
+                            "D. 20",
+                            "E. 52",
+                            "F. 79"
+                        ],
+                        C20: [
+                            "A. 1.02 × 10⁻⁷ s⁻¹",
+                            "B. 1.83 × 10²⁰",
+                            "C. 2.27",
+                            "D. 8.43",
+                            "E. 13.4",
+                            "F. 14.3"
+                        ]
+                    };
+
+                    const statements = statementsMap[q.ref];
+                    const afList = answerColumn[q.ref];
+
+                    // ===== HIỂN THỊ CÂU HỎI =====
+                    for (let i = 0; i < 4; i++) {
+                        const questionBlock = document.createElement("div");
+                        questionBlock.style.marginBottom = "15px";
+                        questionBlock.style.borderBottom = "1px solid #eee";
+                        questionBlock.style.paddingBottom = "8px";
+
+                        // Mệnh đề
+                        const text = document.createElement("div");
+                        text.innerHTML = `<strong>(${i + 1})</strong> ${statements[i]}`;
+                        questionBlock.appendChild(text);
+
+                        // Hàng ngang A–F
+                        const optionsDiv = document.createElement("div");
+                        optionsDiv.style.marginTop = "6px";
+                        optionsDiv.style.display = "flex";
+                        optionsDiv.style.flexWrap = "wrap";
+                        optionsDiv.style.gap = "10px";
+
+                        ["A", "B", "C", "D", "E", "F"].forEach((opt, oi) => {
+                            const label = document.createElement("label");
+                            label.innerHTML = `
+                 <input type="radio" name="mcq_${qi}_${i}" value="${oi}">
+                 ${opt}
+               `;
+                            optionsDiv.appendChild(label);
+                        });
+
+                        questionBlock.appendChild(optionsDiv);
+
+                        // Feedback
+                        const fb = document.createElement("div");
+                        fb.className = "feedback muted";
+                        fb.id = `fb_mcq_${qi}_${i}`;
+                        fb.style.marginTop = "5px";
+                        questionBlock.appendChild(fb);
+
+                        div.appendChild(questionBlock);
+                    }
+
+                    // ===== DANH SÁCH ĐÁP ÁN A–F Ở DƯỚI =====
+                    const afBox = document.createElement("div");
+                    afBox.style.marginTop = "10px";
+                    afBox.style.padding = "8px";
+                    afBox.style.background = "#f9fafb";
+                    afBox.style.borderRadius = "8px";
+                    afBox.innerHTML = `<strong>Đáp án A–F:</strong><br>${afList.map(a => `<div>${a}</div>`).join("")}`;
+                    div.appendChild(afBox);
+                }
+
+                // ===== CÂU 10–15 (TRẮC NGHIỆM THƯỜNG) =====
+                else {
+                    div.innerHTML = `<div class="qtitle">${q.title}</div>`;
+                    q.options.forEach((opt, oi) => {
+                        const row = document.createElement("div");
+                        row.className = "row";
+                        row.innerHTML = `
+               <label><input type="radio" name="mcq_${qi}" value="${oi}"> ${opt}</label>
+             `;
+                        div.appendChild(row);
+                    });
+                    div.innerHTML += `<div class="feedback muted" id="fb_mcq_${qi}"></div>`;
+                }
+
+                mcqContainer.appendChild(div);
+            });
+        }
+
+
+        function renderSA() {
+            saContainer.innerHTML = "";
+            SA_QUESTIONS.forEach((q, qi) => {
+                const div = document.createElement("div");
+                div.className = "block";
+                div.innerHTML = `
+               <div class="qtitle">${q.title}</div>
+               <div class="row"><input type="text" id="sa_${qi}" placeholder="Nhập đáp án của bạn..." /></div>
+               <div class="feedback muted" id="fb_sa_${qi}"></div>
+             `;
+                saContainer.appendChild(div);
+            });
+        }
+
+        renderTF(); renderMCQ(); renderSA();
+
+        /* ===========================================================
+           3) CHẤM ĐIỂM
+           - TF: so sánh 'T' / 'F'
+           - MCQ: so sánh chỉ số đáp án đúng (0..3 hoặc A..F tùy câu)
+           - SA: chấm gần đúng (parse số, chấp nhận %, hỗ trợ e-notation)
+           ===========================================================*/
+
+        // === KEY đáp án (bạn điền dần; ví dụ mình để minh hoạ vài câu) ===
+        const answerKey = {
+            // ĐÚNG/SAI: mỗi câu là mảng true/false theo thứ tự các nhận định
+            TF: {
+                // Ví dụ gợi ý (hãy sửa lại theo đáp án chuẩn của bạn):
+                C1: [true, false, false, false],
+                C2: [false, false, true, false],
+                C3: [true, true, true, false],
+                C4: [true, false, false, true],
+                C5: [true, true, false, false],
+                C6: [true, false, true, false],
+                C7: [true, true, false, false],
+                C8: [false, false, false, false],
+                C9: [true, true, false, false]
+            },
+
+            // TRẮC NGHIỆM (10–20): chỉ số đáp án đúng (0=A,1=B,2=C,3=D).
+            // Với 16–20 kiểu ghép A..F, bạn có thể quy ước 0..5 tương ứng A..F hoặc ghi chú riêng.
+            MCQ: {
+                C10: 0,  // giả sử đáp án A (hãy thay nếu khác)
+                C11: null,
+                C12: 0,
+                C13: 0,  // ví dụ: "đáy của tàu"
+                C14: 3,  // ví dụ: "Hướng của vận tốc"
+                C15: 2,
+                C16: [2, 1, 0, 5],
+                C17: [1, 2, 4, 0],
+                C18: [2, 4, 1, 0],
+                C19: [3, 1, 5, 4],
+                C20: [1, 5, 2, 0]
+            },
+
+            // TỰ LUẬN (21–25): điền giá trị mong đợi + sai số tương đối (mặc định 2%)
+            // Nhập dạng: { value: số hoăc chuỗi, tol: 0.02, unit: 'kV/m' (tuỳ chọn) }
+            // Nếu muốn so khớp chuỗi, để value là chuỗi và tol bỏ qua.
+            SA: {
+                C21: { value: 2, tol: 0.02 },   // Câu 21: đáp án là 2, cho phép lệch 2%
+                C22: { value: 2250, tol: 0.02 },// Câu 22: 2250, lệch 2%
+                C23: { value: 2972, tol: 0.03 },// Câu 23: 2972, lệch 3%
+                C24: { value: 1, tol: 0.02 },   // Câu 24: 1, lệch 2%
+                C25: { value: 8, tol: 0.01 }    // Câu 25: 8, lệch 1%
+            }
+        };
+
+        // --- Nút Nộp/Làm lại ---
+        document.getElementById("btnSubmit").onclick = gradeAll;
+        document.getElementById("btnReset").onclick = () => location.reload();
+
+        function gradeAll() {
+            let correct = 0, total = 0;
+
+            // 3.1) Chấm TF
+            TF_QUESTIONS.forEach((q, qi) => {
+                q.items.forEach((_, li) => {
+                    total++;
+                    const fb = document.getElementById(`fb_tf_${qi}_${li}`);
+                    const sel = getRadioValue(`tf_${qi}_${li}`); // 'T'/'F'/null
+                    const ansArr = answerKey.TF[q.ref];
+                    if (!ansArr || ansArr[li] === null || typeof ansArr[li] === "undefined") {
+                        fb.textContent = "⚠️ Chưa cài đáp án chuẩn.";
+                        fb.className = "feedback muted";
+                        return;
+                    }
+                    const ok = (sel === (ansArr[li] ? "T" : "F"));
+                    if (ok) {
+                        correct++; fb.textContent = "✅ Chúc mừng!"; fb.className = "feedback correct";
+                    } else {
+                        fb.innerHTML = `❌ Sai rồi! Đáp án đúng là: <strong>${ansArr[li] ? "Đúng" : "Sai"}</strong>`;
+                        fb.className = "feedback wrong";
+                    }
+                });
+            });
+
+            // 3.2) Chấm MCQ
+            // 3.2) Chấm MCQ (bao gồm cả 16–20 kiểu ghép cột)
+            MCQ_QUESTIONS.forEach((q, qi) => {
+                // Nếu là kiểu ghép cột (mảng đáp án)
+                if (Array.isArray(answerKey.MCQ[q.ref])) {
+                    const ansArr = answerKey.MCQ[q.ref];
+                    ansArr.forEach((ans, idx) => {
+                        const fb = document.getElementById(`fb_mcq_${qi}_${idx}`);
+                        const selStr = getRadioValue(`mcq_${qi}_${idx}`);
+                        const sel = selStr !== null ? Number(selStr) : null;
+                        total++;
+                        if (ans === null || typeof ans === "undefined") {
+                            fb.textContent = "⚠️ Chưa cài đáp án chuẩn.";
+                            fb.className = "feedback muted";
+                            return;
+                        }
+                        const ok = (sel === ans);
+                        if (ok) {
+                            correct++;
+                            fb.textContent = "✅ Chính xác!";
+                            fb.className = "feedback correct";
+                        } else {
+                            const label = ["A", "B", "C", "D", "E", "F"][ans] || "?";
+                            fb.innerHTML = `❌ Sai rồi! Đáp án đúng là: <strong>${label}</strong>`;
+                            fb.className = "feedback wrong";
+                        }
+                    });
+                }
+                // Dạng trắc nghiệm thường (C10–C15)
+                else {
+                    const fb = document.getElementById(`fb_mcq_${qi}`);
+                    const selStr = getRadioValue(`mcq_${qi}`);
+                    const sel = selStr !== null ? Number(selStr) : null;
+                    const ans = answerKey.MCQ[q.ref];
+                    total++;
+                    if (ans === null || typeof ans === "undefined") {
+                        fb.textContent = "⚠️ Chưa cài đáp án chuẩn.";
+                        fb.className = "feedback muted";
+                        return;
+                    }
+                    const ok = (sel === ans);
+                    if (ok) {
+                        correct++;
+                        fb.textContent = "✅ Chính xác!";
+                        fb.className = "feedback correct";
+                    } else {
+                        const label = ["A", "B", "C", "D"][ans] || "?";
+                        fb.innerHTML = `❌ Sai rồi! Đáp án đúng là: <strong>${label}</strong>`;
+                        fb.className = "feedback wrong";
+                    }
+                }
+            });
+
+            // 3.3) Chấm SA
+            SA_QUESTIONS.forEach((q, qi) => {
+                const fb = document.getElementById(`fb_sa_${qi}`);
+                const inp = document.getElementById(`sa_${qi}`);
+                const ans = answerKey.SA[q.ref];
+                total++;
+                if (!ans || ans.value === null) {
+                    fb.textContent = "⚠️ Chưa cài đáp án chuẩn.";
+                    fb.className = "feedback muted";
+                    return;
+                }
+                const userAns = inp.value.trim();
+                if (typeof ans.value === "string") {
+                    // so sánh chuỗi
+                    const ok = userAns.toLowerCase() === ans.value.toLowerCase();
+                    if (ok) {
+                        correct++; fb.textContent = "✅ Chính xác!"; fb.className = "feedback correct";
+                    } else {
+                        fb.innerHTML = `❌ Sai rồi! Đáp án đúng là: <strong>${ans.value}</strong>`;
+                        fb.className = "feedback wrong";
+                    }
+                } else {
+                    // so sánh số
+                    const num = parseFloat(userAns.replace(",", "."));
+                    if (isNaN(num)) {
+                        fb.textContent = "❌ Đáp án không phải số.";
+                        fb.className = "feedback wrong";
+                        return;
+                    }
+                    const tol = ans.tol || 0.02;
+                    const diff = Math.abs(num - ans.value) / Math.abs(ans.value);
+                    const ok = diff <= tol;
+                    if (ok) {
+                        correct++; fb.textContent = "✅ Chính xác!"; fb.className = "feedback correct";
+                    } else {
+                        fb.innerHTML = `❌ Sai rồi! Đáp án đúng là: <strong>${ans.value}</strong> (sai số ${tol * 100}%)`;
+                        fb.className = "feedback wrong";
+                    }
+                }
+            });
+
+            // 3.4) Hiển thị tổng điểm
+            const percent = Math.round((correct / total) * 100);
+            const overall = document.getElementById("overall");
+            overall.innerHTML = `<h3>Kết quả: ${correct}/${total} câu đúng (${percent}%)</h3>`;
+            if (percent >= 80) {
+                overall.style.color = "#15803d";
+            } else if (percent >= 60) {
+                overall.style.color = "#b45309";
+            } else {
+                overall.style.color = "#b91c1c";
+            }
+        }
+
+        function getRadioValue(name) {
+            const sel = document.querySelector(`input[name="${name}"]:checked`);
+            return sel ? sel.value : null;
+        }
+    </script>
+</body>
+</html>

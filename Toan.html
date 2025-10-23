@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bài Thi Toán – Đề minh họa 2025</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 28px;
+            border-radius: 14px;
+            box-shadow: 0 8px 24px rgba(0,0,0,.08);
+        }
+
+        h1, h2 {
+            color: #223;
+            margin: 8px 0 16px;
+            text-align: center;
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        button {
+            background: #0b66ff;
+            color: #fff;
+            border: 0;
+            padding: 10px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 6px;
+        }
+
+            button:hover {
+                background: #094dcc;
+            }
+
+        .block {
+            background: #f8fafc;
+            border: 1px solid #e6edf5;
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin: 14px 0;
+        }
+
+        .qtitle {
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .row {
+            margin: 6px 0;
+        }
+
+        .feedback {
+            margin-top: 6px;
+            font-weight: 600;
+        }
+
+        .correct {
+            color: #15803d;
+        }
+
+        .wrong {
+            color: #b91c1c;
+        }
+
+        .muted {
+            color: #667085;
+            font-weight: 500;
+        }
+
+        .grid2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: #eef2ff;
+            color: #3730a3;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid #d6dde8;
+            outline: none;
+        }
+
+        .subtitle {
+            margin: 6px 0 14px;
+            color: #475569;
+            text-align: center;
+        }
+
+        .section-title {
+            margin-top: 22px;
+            font-size: 18px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .tf-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+            .tf-table th, .tf-table td {
+                border: 1px solid #ddd;
+                padding: 12px;
+                text-align: left;
+            }
+
+            .tf-table th {
+                background-color: #f2f2f2;
+                font-weight: bold;
+            }
+
+            .tf-table tr:nth-child(even) {
+                background-color: #f9f9f9;
+            }
+
+        .matching {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .matching-column {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .matching-item {
+            margin-bottom: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+            border: 1px solid #eaeaea;
+        }
+
+        .math-image {
+            max-width: 100%;
+            height: auto;
+            margin: 10px 0;
+            border: 1px solid #eaeaea;
+            border-radius: 5px;
+        }
+
+        .equation-placeholder {
+            display: inline-block;
+            width: 200px;
+            height: 40px;
+            background: #f0f0f0;
+            border: 1px dashed #ccc;
+            border-radius: 4px;
+            margin: 5px 0;
+            text-align: center;
+            line-height: 40px;
+            color: #666;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- ==================== MÀN LÀM BÀI TOÁN ==================== -->
+        <section id="quiz">
+            <h2>🧠 Bài thi Toán – Đề minh họa 2025</h2>
+            <p class="subtitle">Thời gian gợi ý: 90 phút. Gồm 4 phần: Đúng/Sai (1-9), Trắc nghiệm (10-15), Ghép nối (16-20), Tự luận (21-25).</p>
+
+            <div class="section-title">Phần 1. Đúng/Sai (Câu 1–9)</div>
+            <div id="tfContainer"></div>
+
+            <div class="section-title">Phần 2. Trắc nghiệm (Câu 10–15)</div>
+            <div id="mcqContainer"></div>
+
+            <div class="section-title">Phần 3. Ghép nối (Câu 16–20)</div>
+            <div id="matchingContainer"></div>
+
+            <div class="section-title">Phần 4. Tự luận/Điền kết quả (Câu 21–25)</div>
+            <div id="saContainer"></div>
+
+            <div class="center" style="margin-top:18px;">
+                <button id="btnSubmit">Nộp bài</button>
+                <button id="btnReset" type="button" style="background:#475569;">Làm lại</button>
+            </div>
+            <div id="overall" class="center" style="margin-top:12px;"></div>
+        </section>
+    </div>
+
+    <!-- ==================== PHẦN ĐỀ VÀ CHẤM ĐIỂM ==================== -->
+    <script>
+        // PHẦN 1 — ĐÚNG/SAI (Câu 1–9)
+        const TF_QUESTIONS = [
+            // Câu 1
+            {
+                title: "Câu 1. Các mệnh đề sau đúng hay sai?",
+                items: [
+                    "Dãy số <div class='equation-placeholder'>uₙ = (n+3)/(n+1)</div> giảm.",
+                    "Dãy số <div class='equation-placeholder'>uₙ = cos n</div> giảm.",
+                    "Dãy số <div class='equation-placeholder'>uₙ = 3ⁿ/n</div> tăng.",
+                    "Dãy số <div class='equation-placeholder'>uₙ = 25 - 10n - n²</div> không tăng không giảm."
+                ],
+                ref: "C1"
+            },
+
+            // Câu 2
+            {
+                title: "Câu 2. Cho hàm số <div class='equation-placeholder'>y = f(x) = (ax+b)/(cx-1)</div> có đồ thị là đường cong như hình vẽ bên.",
+                items: [
+                    "<div class='equation-placeholder'>b = -2</div>",
+                    "<div class='equation-placeholder'>a + b + c = 2</div>",
+                    "Phương trình <div class='equation-placeholder'>f(x) = 1</div> có duy nhất một nghiệm.",
+                    "Đồ thị hàm số nhận điểm <div class='equation-placeholder'>I(1; -1)</div> là tâm đối xứng."
+                ],
+                ref: "C2"
+            },
+
+            // Câu 3
+            {
+                title: "Câu 3. Trong không gian Oxyz, cho tam giác ABC có A(1; 0; 3), B(0; 1; -1), C(3; -2; 5).",
+                items: [
+                    "Đường thẳng đi qua điểm B và trung điểm I của đoạn thẳng AC có vectơ chỉ phương là <div class='equation-placeholder'>BI = (2; -2; 3)</div>",
+                    "Đường thẳng BC có một vectơ chỉ phương là <div class='equation-placeholder'>a = (1; -1; 2)</div>",
+                    "Góc giữa hai đường thẳng AB và AC là góc A của tam giác ABC.",
+                    "Tọa độ của điểm H là chân đường cao kể từ A của tam giác ABC là <div class='equation-placeholder'>H(5/3; 2/3; 7/3)</div>"
+                ],
+                ref: "C3"
+            },
+
+            // Câu 4
+            {
+                title: "Câu 4. Trong một hộp có 40 cái thẻ được đánh số từ 1 đến 40. Rút ngẫu nhiên đồng thời 3 chiếc thẻ từ hộp.",
+                items: [
+                    "Số phần tử của không gian mẫu của phép thử trên là n(Ω) = 9880.",
+                    "Xác suất để rút được 3 chiếc thẻ đều ghi số lẻ bằng 3/26.",
+                    "Xác suất để rút được 3 chiếc thẻ trong đó có ít nhất một thế ghi số chẵn bằng 13/19.",
+                    "Xác suất để tổng ba số trên ba thể rút được là số chia hết cho 3 bằng 127/380."
+                ],
+                ref: "C4"
+            },
+
+            // Câu 5 (ĐÃ SỬA THEO HÌNH ẢNH)
+            {
+                title: "Câu 5. Cho hàm số y = f(x) có đạo hàm f'(x) = <div class='equation-placeholder'>2x² - x - 3</div> ∀x ∈ ℝ. Biết F(x) là nguyên hàm của f(x) và tiếp tuyến của F(x) tại M(0;2) có hệ số góc bằng 0.",
+                items: [
+                    "<div class='equation-placeholder'>f'(-1) = 0</div>",
+                    "<div class='equation-placeholder'>f(x) = 2x³ - x² - 3x</div>",
+                    "<div class='equation-placeholder'>f(2) = -7/3</div>",
+                    "<div class='equation-placeholder'>F(1) = 1/2</div>"
+                ],
+                ref: "C5"
+            },
+
+            // Câu 6
+            {
+                title: "Câu 6. Trong không gian Oxyz, cho mặt cầu (S): <div class='equation-placeholder'>(x-2)² + (y+6)² + z² = 50</div> có tâm I và điểm K(1;-3;0).",
+                items: [
+                    "Mặt cầu (S) có bán kính <div class='equation-placeholder'>R = 5√2</div>",
+                    "Điểm K thuộc mặt cầu (S).",
+                    "Khoảng cách từ tâm I của mặt cầu (S) đến điểm K bằng 10.",
+                    "Xét các điểm M thuộc (S) sao cho KM lớn nhất. Khi đó, giá trị của MK bằng <div class='equation-placeholder'>2√10</div>"
+                ],
+                ref: "C6"
+            },
+
+            // Câu 7
+            {
+                title: "Câu 7. Lạm phát là sự tăng mức giá chung một cách liên tục của hàng hoá và dịch vụ theo thời gian, tức là sự mất giá trị của một loại tiền tệ nào đó.",
+                items: [
+                    "Nếu tỉ lệ lạm phát là 7% một năm thì sức mua của 100 triệu đồng sau một năm sẽ còn lại 95 triệu đồng.",
+                    "Nếu tỉ lệ lạm phát là 7% một năm thì sức mua của 100 triệu đồng sau hai năm sẽ còn lại 86490000 đồng.",
+                    "Nếu sức mua của 100 triệu đồng sau ba năm chỉ còn lại 80 triệu đồng thì tỉ lệ lạm phát trung bình của ba năm đó là 9,17%.",
+                    "Nếu tỉ lệ lạm phát trung bình là 6% một năm thì sau 15 năm sức mua của số tiền ban đầu chỉ còn lại một nửa."
+                ],
+                ref: "C7"
+            },
+
+            // Câu 8
+            {
+                title: "Câu 8. Cho hình chóp S.ABC có đáy là tam giác vuông cân tại B, AB = a, SA vuông góc với mặt phẳng đáy, góc giữa SB và mặt đáy là 60°.",
+                items: [
+                    "Khoảng cách từ S đến (ABC) bằng <div class='equation-placeholder'>a√3</div>",
+                    "Góc giữa SC và (SAB) bằng <div class='equation-placeholder'>∠ASC</div>",
+                    "Khoảng cách từ C đến (SAB) bằng <div class='equation-placeholder'>a√2</div>",
+                    "Khoảng cách từ A đến mặt phẳng (SBC) bằng <div class='equation-placeholder'>a√3/4</div>"
+                ],
+                ref: "C8"
+            },
+
+            // Câu 9
+            {
+                title: "Câu 9. Một lớp có 40% học sinh chọn xét tuyển đại học theo khối thi A00, 30% học sinh xét tuyển đại học theo khối thi A01. Biết rằng tỉ lệ học sinh giỏi môn Toán trong 2 nhóm trên lần lượt là 50% và 40%.",
+                items: [
+                    "Xác suất học sinh được chọn giỏi môn Toán là 0,32.",
+                    "Giả sử học sinh được chọn giỏi môn Toán. Xác suất học sinh được chọn xét tuyển đại học theo khối thi A00 là 0,625.",
+                    "Giả sử học sinh được chọn giỏi môn Toán. Xác suất học sinh được chọn xét tuyển đại học theo khối thi A01 là 0,12.",
+                    "Giả sử học sinh được chọn không giỏi môn Toán. Xác suất học sinh được chọn xét tuyển đại học theo A01 là 0,375."
+                ],
+                ref: "C9"
+            }
+        ];
+
+        // PHẦN 2 — TRẮC NGHIỆM (Câu 10–15) - ĐÃ BỎ CÂU 16-19
+        const MCQ_QUESTIONS = [
+            {
+                title: "Câu 10. Giá trị của <div class='equation-placeholder'>lim[x→0] (√(1+2x) - ³√(1+3x))/x²</div> bằng:",
+                options: [
+                    "A. <div class='equation-placeholder'>2√3 - 1</div>",
+                    "B. <div class='equation-placeholder'>2√3</div>",
+                    "C. <div class='equation-placeholder'>2 + √3</div>",
+                    "D. <div class='equation-placeholder'>√3 - 1</div>"
+                ],
+                ref: "C10"
+            },
+            {
+                title: "Câu 11. Một ô-tô đang chạy thì người lái đạp phanh, từ thời điểm đó, ô-tô chuyển động chậm dần đều với vận tốc <div class='equation-placeholder'>v(t) = -10t + 20</div> (m/s), trong đó t là khoảng thời gian tính bằng giây, kể từ lúc bắt đầu đạp phanh. Hỏi từ lúc đạp phanh đến khi dừng hẳn, ô-tô còn di chuyển bao nhiêu mét?",
+                options: [
+                    "A. 20 m",
+                    "B. 25 m",
+                    "C. 60 m",
+                    "D. 15 m"
+                ],
+                ref: "C11"
+            },
+            {
+                title: "Câu 12. Một ô tô bắt đầu chuyển động nhanh dần đều với vận tốc <div class='equation-placeholder'>v(t) = 7t</div> (m/s). Đi được 5(s) người lái xe phát hiện chướng ngại vật và phanh gấp, ô tô tiếp tục chuyển động chậm dần đều với gia tốc <div class='equation-placeholder'>a = -35</div> (m/s²). Tính quãng đường của ô tô đi được tính từ lúc bắt đầu chuyển bánh cho đến khi dừng hẳn.",
+                options: [
+                    "A. 87.5 mét",
+                    "B. 96.5 mét",
+                    "C. 102.5 mét",
+                    "D. 105 mét"
+                ],
+                ref: "C12"
+            },
+            {
+                title: "Câu 13. Để biết cây đậu phát triển như thế nào sau khi gieo hạt, bạn Châu gieo 5 hạt đậu vào 5 chậu riêng biệt và cung cấp cho chúng lượng nước, ánh sáng như nhau. Sau hai tuần, 5 hạt đậu đã này mầm và phát triển thành 5 cây con. Bạn Châu đo chiều cao từ rễ đến ngọn của mỗi cây (đơn vị mm) và ghi kết quả là mẫu số liệu sau. Tính độ lệch chuẩn của mẫu số liệu trên.",
+                options: [
+                    "A. 5,93",
+                    "B. 35,2",
+                    "C. 5,73",
+                    "D. 4,93"
+                ],
+                ref: "C13"
+            },
+            {
+                title: "Câu 14. Cho bảng số liệu sau đây. Phương sai của mẫu số liệu là:",
+                options: [
+                    "A. <div class='equation-placeholder'>s² = 82/77</div>",
+                    "B. <div class='equation-placeholder'>s² = 82/75</div>",
+                    "C. <div class='equation-placeholder'>s² = 83/75</div>",
+                    "D. <div class='equation-placeholder'>s² = 83/77</div>"
+                ],
+                ref: "C14"
+            },
+            {
+                title: "Câu 15. Đo chiều cao của các học sinh trong lớp 10A1, người ta thu được bảng sau. Hãy tính số trung bình và trung vị của mẫu số liệu ghép nhóm trên.",
+                options: [
+                    "A. <div class='equation-placeholder'>x̄ = 166; Mₑ = 162</div>",
+                    "B. <div class='equation-placeholder'>x̄ = 162,4; Mₑ = 166</div>",
+                    "C. <div class='equation-placeholder'>x̄ = 168; Mₑ = 162</div>",
+                    "D. <div class='equation-placeholder'>x̄ = 148; Mₑ = 166</div>"
+                ],
+                ref: "C15"
+            }
+        ];
+
+        // PHẦN 3 — GHÉP NỐI (Câu 16–20) - ĐÃ BỎ CÂU 21-24
+        const MATCHING_QUESTIONS = [
+            {
+                title: "Câu 16. Cho hàm số y = f(x) xác định và có bảng biến thiên trên [-2, 4] như sau:",
+                statements: [
+                    "① Hàm số f(x) đạt cực đại tại điểm <div class='equation-placeholder'>x_cđ =</div>",
+                    "② Hàm số f(x) đạt cực tiểu tại điểm <div class='equation-placeholder'>x_ct =</div>"
+                ],
+                options: [
+                    "A. -2",
+                    "B. 0",
+                    "C. -26",
+                    "D. 6",
+                    "E. 3",
+                    "F. 20"
+                ],
+                ref: "C16"
+            },
+            {
+                title: "Câu 17. Cho hình chóp S.ABCD có đáy là hình chữ nhật, AB = a, AD = <div class='equation-placeholder'>√3 a</div>. Biết SA vuông góc với mặt phẳng đáy và SA = <div class='equation-placeholder'>2√3 a</div>.",
+                statements: [
+                    "① tan của góc giữa CD và SB bằng",
+                    "② Khoảng cách từ C đến (SBD) bằng"
+                ],
+                options: [
+                    "A. <div class='equation-placeholder'>√13/2</div>",
+                    "B. <div class='equation-placeholder'>2√3</div>",
+                    "C. 1",
+                    "D. <div class='equation-placeholder'>1/√15</div>",
+                    "E. 2",
+                    "F. <div class='equation-placeholder'>√3</div>"
+                ],
+                ref: "C17"
+            },
+            {
+                title: "Câu 18. Trong không gian Oxyz, cho điểm M(0; 0; 4) và hai đường thẳng d₁, d₂ cắt nhau tại A. Một đường thẳng d₃ đi qua M cắt d₁, d₂ lần lượt tại B(a; b; c) và C sao cho tam giác ABC đều.",
+                statements: [
+                    "① Tọa độ điểm A là",
+                    "② Vectơ chỉ phương của đường thẳng d₃ là",
+                    "③ Tọa độ điểm B là",
+                    "④ Tọa độ điểm C là"
+                ],
+                options: [
+                    "A. (2; 3; -1)",
+                    "B. (0; 1; -1)",
+                    "C. (0; 5; -1)",
+                    "D. (2; -1; 1)",
+                    "E. (0; 3; 1)",
+                    "F. (4; 3; -3)"
+                ],
+                ref: "C18"
+            },
+            {
+                title: "Câu 19. Cho tứ diện ABCD với A(1; 0; 0), B(0; 2; 0), C(0; 0; 3), D(2; 1; 1).",
+                statements: [
+                    "① Trọng tâm tứ diện",
+                    "② Hình chiếu vuông góc của D lên (ABC)",
+                    "③ Điểm đối xứng của D qua (ABC)",
+                    "④ Tâm mặt cầu nội tiếp tứ diện"
+                ],
+                options: [
+                    "A. (10/7, 5/7, 15/14)",
+                    "B. (3/4, 3/4, 1)",
+                    "C. (26/7, 17/7, 9/7)",
+                    "D. (1, 1, 1)",
+                    "E. (2/3, 1/3, 2)",
+                    "F. (6/5, 3/5, 6/5)"
+                ],
+                ref: "C19"
+            },
+            {
+                title: "Câu 20. Cho hàm số y = f(x), với f'(x) là đạo hàm bậc 2, có đồ thị hàm số y = f'(x) như hình vẽ. Đồ thị <div class='equation-placeholder'>g(x) = f(-x² + 4x - m)</div>.",
+                statements: [
+                    "① Khi m = 1, số điểm cực trị của hàm số g(x) là",
+                    "② Số giá trị nguyên của tham số m để hàm số g(x) có đúng 3 điểm cực trị là",
+                    "③ Số giá trị nguyên của tham số m để hàm số g(x) có đúng 5 điểm cực trị là",
+                    "④ Số giá trị nguyên của tham số m để hàm số g(x) có đúng 7 điểm cực trị thuộc (–2;5) là"
+                ],
+                options: [
+                    "A. 2",
+                    "B. 3",
+                    "C. 12",
+                    "D. 7",
+                    "E. 13",
+                    "F. 5"
+                ],
+                ref: "C20"
+            }
+        ];
+
+        // PHẦN 4 — TỰ LUẬN (Câu 21–25) - ĐÃ BỎ CÂU 26-29
+        const SA_QUESTIONS = [
+            { title: "Câu 21. Cho hàm số F(x) là một nguyên hàm của hàm số <div class='equation-placeholder'>f(x) = 3x² - 4x + 1</div> và F(2) = 2. Tính F(3).", ref: "C21" },
+            { title: "Câu 22. Cho a và b là hai số thực dương thoả mãn a > b > 1 và <div class='equation-placeholder'>log_b a + 1/log_a b = √2029</div>. Tính giá trị biểu thức <div class='equation-placeholder'>P = (log_a b)/(log_ab b) + (log_b a)/(log_ab a)</div>.", ref: "C22" },
+            { title: "Câu 23. Trong một trường học, tỉ lệ học sinh nữ là 48%. Tỉ lệ học sinh nữ và tỉ lệ học sinh tham gia câu lạc bộ nghệ thuật lần lượt là 18% và 15%. Gặp ngẫu nhiên một học sinh của trường. Biết rằng học sinh đó tham gia câu lạc bộ nghệ thuật. Tính xác suất học sinh đó là nam (đơn vị phần trăm).", ref: "C23" },
+            { title: "Câu 24. Công ty du lịch Ban Mê dự định tổ chức một tour xuyên Việt. Công ty dự định nếu giá tour là 2 triệu đồng thì sẽ có khoảng 150 người tham gia. Để kích thích mọi người tham gia, công ty quyết định giảm giá và cứ mỗi lần giảm giá tour 100 ngàn đồng thì sẽ có thêm 20 người tham gia. Hỏi công ty phải bán giá tour là bao nhiêu để doanh thu từ tour xuyên Việt là lớn nhất?", ref: "C24" },
+            { title: "Câu 25. Trong không gian Oxyz, cho đường thẳng <div class='equation-placeholder'>d: (x-3)/2 = (y-1)/1 = (z+3)/2</div> và mặt phẳng (P): <div class='equation-placeholder'>x - 3y + z + 2 = 0</div> cắt nhau. Phương trình mặt phẳng (Q) chứa d và tạo với (P) một góc nhỏ nhất là <div class='equation-placeholder'>ax - 4y + cz + d = 0</div>. Khi đó <div class='equation-placeholder'>a + c + d</div> bằng bao nhiêu?", ref: "C25" }
+        ];
+
+        /* ===========================================================
+           2) RENDER UI
+           ===========================================================*/
+        const tfContainer = document.getElementById("tfContainer");
+        const mcqContainer = document.getElementById("mcqContainer");
+        const matchingContainer = document.getElementById("matchingContainer");
+        const saContainer = document.getElementById("saContainer");
+
+        function renderTF() {
+            tfContainer.innerHTML = "";
+            TF_QUESTIONS.forEach((q, qi) => {
+                const div = document.createElement("div");
+                div.className = "block";
+                div.innerHTML = `<div class="qtitle">${q.title}</div>`;
+
+                q.items.forEach((line, li) => {
+                    const row = document.createElement("div");
+                    row.className = "row grid2";
+                    row.innerHTML = `
+                            <div>${String.fromCharCode(97 + li)}. ${line}</div>
+                            <div>
+                                <label><input type="radio" name="tf_${qi}_${li}" value="T"> Đúng</label>
+                                &nbsp;&nbsp;
+                                <label><input type="radio" name="tf_${qi}_${li}" value="F"> Sai</label>
+                                <div class="feedback muted" id="fb_tf_${qi}_${li}"></div>
+                            </div>
+                        `;
+                    div.appendChild(row);
+                });
+                tfContainer.appendChild(div);
+            });
+        }
+
+        function renderMCQ() {
+            mcqContainer.innerHTML = "";
+            MCQ_QUESTIONS.forEach((q, qi) => {
+                const div = document.createElement("div");
+                div.className = "block";
+                div.innerHTML = `<div class="qtitle">${q.title}</div>`;
+                q.options.forEach((opt, oi) => {
+                    const row = document.createElement("div");
+                    row.className = "row";
+                    row.innerHTML = `
+                            <label><input type="radio" name="mcq_${qi}" value="${oi}"> ${opt}</label>
+                        `;
+                    div.appendChild(row);
+                });
+                div.innerHTML += `<div class="feedback muted" id="fb_mcq_${qi}"></div>`;
+                mcqContainer.appendChild(div);
+            });
+        }
+
+        function renderMatching() {
+            matchingContainer.innerHTML = "";
+            MATCHING_QUESTIONS.forEach((q, qi) => {
+                const div = document.createElement("div");
+                div.className = "block";
+                div.innerHTML = `<div class="qtitle">${q.title}</div>`;
+
+                const matchingDiv = document.createElement("div");
+                matchingDiv.className = "matching";
+
+                // Cột I - Statements
+                const col1 = document.createElement("div");
+                col1.className = "matching-column";
+                col1.innerHTML = `<div class="matching-item"><strong>Cột I</strong></div>`;
+
+                q.statements.forEach((stmt, si) => {
+                    const item = document.createElement("div");
+                    item.className = "matching-item";
+                    item.innerHTML = `${stmt}`;
+                    col1.appendChild(item);
+                });
+
+                // Cột II - Options
+                const col2 = document.createElement("div");
+                col2.className = "matching-column";
+                col2.innerHTML = `<div class="matching-item"><strong>Cột II</strong></div>`;
+
+                q.statements.forEach((stmt, si) => {
+                    const item = document.createElement("div");
+                    item.className = "matching-item";
+
+                    const select = document.createElement("select");
+                    select.id = `match_${qi}_${si}`;
+                    select.innerHTML = `<option value="">Chọn đáp án</option>`;
+
+                    q.options.forEach((opt, oi) => {
+                        const option = document.createElement("option");
+                        option.value = oi;
+                        option.textContent = opt;
+                        select.appendChild(option);
+                    });
+
+                    item.appendChild(select);
+                    col2.appendChild(item);
+                });
+
+                matchingDiv.appendChild(col1);
+                matchingDiv.appendChild(col2);
+                div.appendChild(matchingDiv);
+
+                // Feedback
+                const feedbackDiv = document.createElement("div");
+                feedbackDiv.className = "feedback muted";
+                feedbackDiv.id = `fb_match_${qi}`;
+                div.appendChild(feedbackDiv);
+
+                matchingContainer.appendChild(div);
+            });
+        }
+
+        function renderSA() {
+            saContainer.innerHTML = "";
+            SA_QUESTIONS.forEach((q, qi) => {
+                const div = document.createElement("div");
+                div.className = "block";
+                div.innerHTML = `
+                        <div class="qtitle">${q.title}</div>
+                        <div class="row"><input type="text" id="sa_${qi}" placeholder="Nhập đáp án của bạn..." /></div>
+                        <div class="feedback muted" id="fb_sa_${qi}"></div>
+                    `;
+                saContainer.appendChild(div);
+            });
+        }
+
+        renderTF();
+        renderMCQ();
+        renderMatching();
+        renderSA();
+
+        /* ===========================================================
+           3) CHẤM ĐIỂM
+           ===========================================================*/
+
+        // === KEY đáp án ===
+        const answerKey = {
+            // ĐÚNG/SAI (ĐÃ SỬA CÂU 5 THEO HÌNH ẢNH)
+            TF: {
+                C1: [true, false, true, true],
+                C2: [false, true, true, true],
+                C3: [false, true, false, true],
+                C4: [true, false, false, true],
+                C5: [false, true, true, false],  // ĐÃ SỬA THEO HÌNH ẢNH
+                C6: [true, false, false, true],
+                C7: [false, true, false, false],
+                C8: [true, false, false, false],
+                C9: [false, true, false, false]
+            },
+
+            // TRẮC NGHIỆM
+            MCQ: {
+                C10: 1,  // B
+                C11: 0,  // A
+                C12: 0,  // A
+                C13: 0,  // A
+                C14: 1,  // B
+                C15: 1   // B
+            },
+
+            // GHÉP NỐI
+            MATCHING: {
+                C16: [0, 4],  // A, E
+                C17: [2, 4],  // C, E
+                C18: [0, 1, 4, 2],  // A, B, E, C
+                C19: [1, 0, 2, 5],  // B, A, C, F
+                C20: [0, 1, 5, 3]   // A, B, F, D
+            },
+
+            // TỰ LUẬN
+            SA: {
+                C21: { value: 12, tol: 0.02 },
+                C22: { value: 45, tol: 0.02 },
+                C23: { value: 40, tol: 0.02 },
+                C24: { value: 1375000, tol: 0.02 },
+                C25: { value: 6, tol: 0.02 }
+            }
+        };
+
+        // --- Nút Nộp/Làm lại ---
+        document.getElementById("btnSubmit").onclick = gradeAll;
+        document.getElementById("btnReset").onclick = () => location.reload();
+
+        function gradeAll() {
+            let correct = 0, total = 0;
+
+            // 3.1) Chấm TF
+            TF_QUESTIONS.forEach((q, qi) => {
+                q.items.forEach((_, li) => {
+                    total++;
+                    const fb = document.getElementById(`fb_tf_${qi}_${li}`);
+                    const sel = getRadioValue(`tf_${qi}_${li}`); // 'T'/'F'/null
+                    const ansArr = answerKey.TF[q.ref];
+                    if (!ansArr || ansArr[li] === null || typeof ansArr[li] === "undefined") {
+                        fb.textContent = "⚠️ Chưa cài đáp án chuẩn.";
+                        fb.className = "feedback muted";
+                        return;
+                    }
+                    const ok = (sel === (ansArr[li] ? "T" : "F"));
+                    if (ok) {
+                        correct++;
+                        fb.textContent = "✅ Chúc mừng!";
+                        fb.className = "feedback correct";
+                    } else {
+                        fb.innerHTML = `❌ Sai rồi! Đáp án đúng là: <strong>${ansArr[li] ? "Đúng" : "Sai"}</strong>`;
+                        fb.className = "feedback wrong";
+                    }
+                });
+            });
+
+            // 3.2) Chấm MCQ
+            MCQ_QUESTIONS.forEach((q, qi) => {
+                const fb = document.getElementById(`fb_mcq_${qi}`);
+                const selStr = getRadioValue(`mcq_${qi}`);
+                const sel = selStr !== null ? Number(selStr) : null;
+                const ans = answerKey.MCQ[q.ref];
+                total++;
+                if (ans === null || typeof ans === "undefined") {
+                    fb.textContent = "⚠️ Chưa cài đáp án chuẩn.";
+                    fb.className = "feedback muted";
+                    return;
+                }
+                const ok = (sel === ans);
+                if (ok) {
+                    correct++;
+                    fb.textContent = "✅ Chính xác!";
+                    fb.className = "feedback correct";
+                } else {
+                    const label = ["A", "B", "C", "D"][ans] || "?";
+                    fb.innerHTML = `❌ Sai rồi! Đáp án đúng là: <strong>${label}</strong>`;
+                    fb.className = "feedback wrong";
+                }
+            });
+
+            // 3.3) Chấm MATCHING
+            MATCHING_QUESTIONS.forEach((q, qi) => {
+                const ansArr = answerKey.MATCHING[q.ref];
+                const fb = document.getElementById(`fb_match_${qi}`);
+
+                let allCorrect = true;
+                let correctCount = 0;
+
+                q.statements.forEach((_, si) => {
+                    total++;
+                    const select = document.getElementById(`match_${qi}_${si}`);
+                    const userAns = select.value !== "" ? Number(select.value) : null;
+                    const correctAns = ansArr[si];
+
+                    if (userAns === correctAns) {
+                        correctCount++;
+                    } else {
+                        allCorrect = false;
+                    }
+                });
+
+                if (allCorrect) {
+                    correct += q.statements.length;
+                    fb.textContent = "✅ Tất cả đều đúng!";
+                    fb.className = "feedback correct";
+                } else {
+                    correct += correctCount;
+                    fb.innerHTML = `❌ Bạn đã đúng ${correctCount}/${q.statements.length} phần.`;
+                    fb.className = "feedback wrong";
+                }
+            });
+
+            // 3.4) Chấm SA
+            SA_QUESTIONS.forEach((q, qi) => {
+                const fb = document.getElementById(`fb_sa_${qi}`);
+                const inp = document.getElementById(`sa_${qi}`);
+                const ans = answerKey.SA[q.ref];
+                total++;
+                if (!ans || ans.value === null) {
+                    fb.textContent = "⚠️ Chưa cài đáp án chuẩn.";
+                    fb.className = "feedback muted";
+                    return;
+                }
+                const userAns = inp.value.trim();
+                if (typeof ans.value === "string") {
+                    // so sánh chuỗi
+                    const ok = userAns.toLowerCase() === ans.value.toLowerCase();
+                    if (ok) {
+                        correct++;
+                        fb.textContent = "✅ Chính xác!";
+                        fb.className = "feedback correct";
+                    } else {
+                        fb.innerHTML = `❌ Sai rồi! Đáp án đúng là: <strong>${ans.value}</strong>`;
+                        fb.className = "feedback wrong";
+                    }
+                } else {
+                    // so sánh số
+                    const num = parseFloat(userAns.replace(",", "."));
+                    if (isNaN(num)) {
+                        fb.textContent = "❌ Đáp án không phải số.";
+                        fb.className = "feedback wrong";
+                        return;
+                    }
+                    const tol = ans.tol || 0.02;
+                    const diff = Math.abs(num - ans.value) / Math.abs(ans.value);
+                    const ok = diff <= tol;
+                    if (ok) {
+                        correct++;
+                        fb.textContent = "✅ Chính xác!";
+                        fb.className = "feedback correct";
+                    } else {
+                        fb.innerHTML = `❌ Sai rồi! Đáp án đúng là: <strong>${ans.value}</strong> (sai số ${tol * 100}%)`;
+                        fb.className = "feedback wrong";
+                    }
+                }
+            });
+
+            // 3.5) Hiển thị tổng điểm
+            const percent = Math.round((correct / total) * 100);
+            const overall = document.getElementById("overall");
+            overall.innerHTML = `<h3>Kết quả: ${correct}/${total} câu đúng (${percent}%)</h3>`;
+
+            if (percent >= 80) {
+                overall.style.color = "#15803d";
+            } else if (percent >= 60) {
+                overall.style.color = "#b45309";
+            } else {
+                overall.style.color = "#b91c1c";
+            }
+        }
+
+        function getRadioValue(name) {
+            const sel = document.querySelector(`input[name="${name}"]:checked`);
+            return sel ? sel.value : null;
+        }
+    </script>
+</body>
+</html>

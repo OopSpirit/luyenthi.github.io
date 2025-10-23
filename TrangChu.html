@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luyện Thi Đánh Giá Năng Lực - AI Hỗ Trợ</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .question-nav-item {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .question-nav-item.answered {
+            background-color: #10B981;
+            color: white;
+        }
+        .question-nav-item.current {
+            border: 2px solid #3B82F6;
+        }
+        .question-nav-item.unanswered {
+            background-color: #E5E7EB;
+            color: #6B7280;
+        }
+        .timer {
+            font-family: 'Courier New', monospace;
+        }
+        .option-item {
+            border: 1px solid #D1D5DB;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .option-item:hover {
+            background-color: #F3F4F6;
+        }
+        .option-item.selected {
+            background-color: #DBEAFE;
+            border-color: #3B82F6;
+        }
+        .correct-answer {
+            background-color: #D1FAE5;
+            border-color: #10B981;
+        }
+        .incorrect-answer {
+            background-color: #FEE2E2;
+            border-color: #EF4444;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Trang chủ -->
+    <div id="home-page" class="min-h-screen flex flex-col items-center justify-center p-4">
+        <div class="max-w-4xl w-full mx-auto text-center">
+            <h1 class="text-4xl font-bold text-gray-800 mb-4">Hệ Thống Luyện Thi Đánh Giá Năng Lực</h1>
+            <p class="text-xl text-gray-600 mb-8">Tích hợp AI để nhận xét và đưa ra lộ trình học tập cá nhân hóa</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-12">
+                <div class="bg-white rounded-xl shadow-lg p-8 hover:shadow-xl transition-shadow duration-300">
+                    <div class="w-24 h-24 mx-auto mb-6 bg-blue-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-brain text-blue-500 text-4xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4">VSAT</h2>
+                    <p class="text-gray-600 mb-6">Luyện thi kỳ thi Đánh giá năng lực của Đại học Cần Thơ</p>
+                    <button onclick="selectExam('VSAT')" class="bg-blue-500 hover:bg-blue-600 text-white font-medium py-3 px-6 rounded-lg transition-colors duration-300 w-full">
+                        Chọn kỳ thi
+                    </button>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-lg p-8 hover:shadow-xl transition-shadow duration-300">
+                    <div class="w-24 h-24 mx-auto mb-6 bg-green-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-lightbulb text-green-500 text-4xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4">V-ACT</h2>
+                    <p class="text-gray-600 mb-6">Luyện thi kỳ thi Đánh giá năng lực của Đại học Quốc gia TPHCM</p>
+                    <button onclick="selectExam('V-ACT')" class="bg-green-500 hover:bg-green-600 text-white font-medium py-3 px-6 rounded-lg transition-colors duration-300 w-full">
+                        Chọn kỳ thi
+                    </button>
+                </div>
+            </div>
+            
+            <div class="mt-16 text-center">
+                <h3 class="text-lg font-semibold text-gray-700 mb-4">Tính năng nổi bật</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="flex items-center justify-center">
+                        <i class="fas fa-robot text-purple-500 text-xl mr-2"></i>
+                        <span>Nhận xét và đánh giá bằng AI</span>
+                    </div>
+                    <div class="flex items-center justify-center">
+                        <i class="fas fa-road text-yellow-500 text-xl mr-2"></i>
+                        <span>Lộ trình học tập cá nhân hóa</span>
+                    </div>
+                    <div class="flex items-center justify-center">
+                        <i class="fas fa-chart-line text-red-500 text-xl mr-2"></i>
+                        <span>Theo dõi tiến độ học tập</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trang danh sách đề thi -->
+    <div id="exam-list-page" class="min-h-screen hidden p-6">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex justify-between items-center mb-8">
+                <div>
+                    <button onclick="goBackToHome()" class="text-blue-500 hover:text-blue-700 flex items-center">
+                        <i class="fas fa-arrow-left mr-2"></i> Quay lại
+                    </button>
+                    <h1 id="exam-type-title" class="text-3xl font-bold text-gray-800 mt-2"></h1>
+                </div>
+                <div class="bg-white rounded-lg shadow p-4">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center mr-3">
+                            <i class="fas fa-user text-blue-500"></i>
+                        </div>
+                        <div>
+                            <p class="font-medium">Người dùng</p>
+                            <p class="text-sm text-gray-500">Học sinh</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="exam-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Các đề thi sẽ được thêm vào đây bằng JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Trang làm bài -->
+    <div id="quiz-page" class="min-h-screen hidden p-4">
+        <div class="max-w-6xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden">
+            <!-- Header với thông tin đề thi và đồng hồ -->
+            <div class="bg-blue-600 text-white p-4">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <button onclick="goBackToExamList()" class="text-white hover:text-blue-200 flex items-center">
+                            <i class="fas fa-arrow-left mr-2"></i> Quay lại
+                        </button>
+                        <h1 id="quiz-title" class="text-xl font-bold mt-2"></h1>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-lg font-semibold">Thời gian còn lại</div>
+                        <div id="timer" class="text-2xl font-bold timer"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row">
+                <!-- Bảng điều hướng câu hỏi -->
+                <div class="w-full md:w-1/5 bg-gray-100 p-4 border-r">
+                    <h3 class="font-semibold text-gray-700 mb-3">Điều hướng câu hỏi</h3>
+                    <div id="question-navigation" class="grid grid-cols-5 gap-2">
+                        <!-- Các ô câu hỏi sẽ được thêm vào đây bằng JavaScript -->
+                    </div>
+                    <div class="mt-6">
+                        <div class="flex items-center mb-2">
+                            <div class="w-4 h-4 bg-gray-300 rounded mr-2"></div>
+                            <span class="text-sm">Chưa làm</span>
+                        </div>
+                        <div class="flex items-center mb-2">
+                            <div class="w-4 h-4 bg-green-500 rounded mr-2"></div>
+                            <span class="text-sm">Đã làm</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="w-4 h-4 border-2 border-blue-500 rounded mr-2"></div>
+                            <span class="text-sm">Câu hiện tại</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nội dung câu hỏi -->
+                <div class="w-full md:w-4/5 p-6">
+                    <div id="question-container" class="fade-in">
+                        <!-- Nội dung câu hỏi sẽ được thêm vào đây bằng JavaScript -->
+                    </div>
+
+                    <!-- Điều hướng giữa các câu hỏi -->
+                    <div class="flex justify-between mt-8 pt-4 border-t">
+                        <button id="prev-btn" onclick="previousQuestion()" class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-medium py-2 px-4 rounded-lg transition-colors duration-300 flex items-center">
+                            <i class="fas fa-chevron-left mr-2"></i> Câu trước
+                        </button>
+                        <button id="next-btn" onclick="nextQuestion()" class="bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-300 flex items-center">
+                            Câu sau <i class="fas fa-chevron-right ml-2"></i>
+                        </button>
+                    </div>
+
+                    <!-- Nút nộp bài -->
+                    <div class="mt-6 text-center">
+                        <button id="submit-btn" onclick="submitQuiz()" class="bg-green-500 hover:bg-green-600 text-white font-medium py-3 px-8 rounded-lg transition-colors duration-300 hidden">
+                            <i class="fas fa-paper-plane mr-2"></i> Nộp bài
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trang kết quả -->
+    <div id="result-page" class="min-h-screen hidden p-6">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex justify-between items-center mb-8">
+                <div>
+                    <button onclick="goBackToExamList()" class="text-blue-500 hover:text-blue-700 flex items-center">
+                        <i class="fas fa-arrow-left mr-2"></i> Quay lại danh sách đề thi
+                    </button>
+                    <h1 class="text-3xl font-bold text-gray-800 mt-2">Kết quả bài làm</h1>
+                </div>
+                <div class="bg-white rounded-lg shadow p-4">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center mr-3">
+                            <i class="fas fa-user text-blue-500"></i>
+                        </div>
+                        <div>
+                            <p class="font-medium">Người dùng</p>
+                            <p class="text-sm text-gray-500">Học sinh</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Thông tin tổng quan -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white rounded-xl shadow p-6 mb-6">
+                        <h2 class="text-xl font-bold text-gray-800 mb-4">Tổng quan kết quả</h2>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div class="bg-blue-50 rounded-lg p-4 text-center">
+                                <div class="text-2xl font-bold text-blue-600" id="total-questions">0</div>
+                                <div class="text-gray-600">Tổng số câu</div>
+                            </div>
+                            <div class="bg-green-50 rounded-lg p-4 text-center">
+                                <div class="text-2xl font-bold text-green-600" id="correct-answers">0</div>
+                                <div class="text-gray-600">Câu đúng</div>
+                            </div>
+                            <div class="bg-red-50 rounded-lg p-4 text-center">
+                                <div class="text-2xl font-bold text-red-600" id="incorrect-answers">0</div>
+                                <div class="text-gray-600">Câu sai</div>
+                            </div>
+                            <div class="bg-yellow-50 rounded-lg p-4 text-center">
+                                <div class="text-2xl font-bold text-yellow-600" id="score">0</div>
+                                <div class="text-gray-600">Điểm số</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Biểu đồ phân bố kết quả -->
+                    <div class="bg-white rounded-xl shadow p-6 mb-6">
+                        <h2 class="text-xl font-bold text-gray-800 mb-4">Phân tích kết quả</h2>
+                        <div class="h-64">
+                            <canvas id="result-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Chi tiết từng câu hỏi -->
+                    <div class="bg-white rounded-xl shadow p-6">
+                        <h2 class="text-xl font-bold text-gray-800 mb-4">Chi tiết bài làm</h2>
+                        <div id="question-details">
+                            <!-- Chi tiết từng câu hỏi sẽ được thêm vào đây bằng JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nhận xét AI và lộ trình học tập -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white rounded-xl shadow p-6 mb-6">
+                        <div class="flex items-center mb-4">
+                            <div class="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center mr-3">
+                                <i class="fas fa-robot text-purple-500"></i>
+                            </div>
+                            <h2 class="text-xl font-bold text-gray-800">Nhận xét từ AI</h2>
+                        </div>
+                        <div id="ai-feedback" class="text-gray-700">
+                            <!-- Nhận xét AI sẽ được thêm vào đây bằng JavaScript -->
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow p-6">
+                        <div class="flex items-center mb-4">
+                            <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center mr-3">
+                                <i class="fas fa-road text-green-500"></i>
+                            </div>
+                            <h2 class="text-xl font-bold text-gray-800">Lộ trình học tập</h2>
+                        </div>
+                        <div id="learning-path" class="text-gray-700">
+                            <!-- Lộ trình học tập sẽ được thêm vào đây bằng JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Biến toàn cục
+        let currentExamType = '';
+        let currentExam = null;
+        let currentQuestions = [];
+        let userAnswers = [];
+        let currentQuestionIndex = 0;
+        let timeLeft = 0;
+        let timerInterval = null;
+
+        // Dữ liệu mẫu (trong thực tế sẽ kết nối với Airtable)
+        const sampleData = {
+            exams: {
+                'VSAT': [
+                    {
+                        id: 1,
+                        name: 'Phần Vật Lí',
+                        description: '25 câu hỏi về Vật Lí',
+                        time: 30, // phút
+                        questions: []
+                    },
+                    {
+                        id: 2,
+                        name: 'Phần Toán Học',
+                        description: '20 câu hỏi về Toán Học',
+                        time: 30,
+                        questions: []
+                    },
+                    {
+                        id: 3,
+                        name: 'Phần Tư duy logic',
+                        description: '10 câu hỏi về Logic',
+                        time: 15,
+                        questions: []
+                    }
+                ],
+                'V-ACT': [
+                    {
+                        id: 4,
+                        name: 'Phần Tư Duy Logic',
+                        description: '20 câu hỏi về Tư Duy Logic',
+                        time: 30,
+                        questions: []
+                    },
+                    {
+                        id: 5,
+                        name: 'Phần Toán học',
+                        description: '20 câu hỏi về Toán',
+                        time: 30,
+                        questions: []
+                    },
+                    {
+                        id: 6,
+                        name: 'Phần Khoa học tự nhiên',
+                        description: '20 câu hỏi về KHTN',
+                        time: 30,
+                        questions: []
+                    }
+                ]
+            }
+        };
+
+        // Tạo dữ liệu câu hỏi mẫu
+        function generateSampleQuestions(count, type) {
+            const questions = [];
+            for (let i = 1; i <= count; i++) {
+                let questionType;
+                if (type === 'VSAT') {
+                    if (i <= 7) questionType = 1; // Trắc nghiệm ABCD
+                    else if (i <= 14) questionType = 2; // Đúng/Sai
+                    else questionType = 3; // Điền đáp số
+                } else {
+                    if (i <= 10) questionType = 1;
+                    else if (i <= 15) questionType = 2;
+                    else questionType = 3;
+                }
+
+                const question = {
+                    id: i,
+                    content: `Câu hỏi số ${i} của đề thi ${type}`,
+                    image: i % 4 === 0 ? `https://picsum.photos/400/200?random=${i}` : null,
+                    type: questionType,
+                    correctAnswer: '',
+                    explanation: `Lời giải chi tiết cho câu hỏi số ${i}`
+                };
+
+                // Tạo đáp án tùy theo loại câu hỏi
+                if (questionType === 1) {
+                    question.options = ['A. Đáp án A', 'B. Đáp án B', 'C. Đáp án C', 'D. Đáp án D'];
+                    question.correctAnswer = ['A', 'B', 'C', 'D'][Math.floor(Math.random() * 4)];
+                } else if (questionType === 2) {
+                    question.options = ['Đúng', 'Sai'];
+                    question.correctAnswer = ['Đúng', 'Sai'][Math.floor(Math.random() * 2)];
+                } else {
+                    question.correctAnswer = (Math.floor(Math.random() * 100) + 1).toString();
+                }
+
+                questions.push(question);
+            }
+            return questions;
+        }
+
+        // Khởi tạo dữ liệu mẫu
+        function initializeSampleData() {
+            for (const examType in sampleData.exams) {
+                sampleData.exams[examType].forEach(exam => {
+                    exam.questions = generateSampleQuestions(20, examType);
+                });
+            }
+        }
+
+        // Chọn kỳ thi
+        function selectExam(examType) {
+            currentExamType = examType;
+            document.getElementById('home-page').classList.add('hidden');
+            document.getElementById('exam-list-page').classList.remove('hidden');
+            document.getElementById('exam-type-title').textContent = `Kỳ thi ${examType}`;
+            
+            displayExamList(examType);
+        }
+
+        // Hiển thị danh sách đề thi
+        // Hiển thị danh sách đề thi
+        function displayExamList(examType) {
+            const examList = document.getElementById('exam-list');
+            examList.innerHTML = '';
+
+            sampleData.exams[examType].forEach(exam => {
+                const examCard = document.createElement('div');
+                examCard.className = 'bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition-shadow duration-300';
+                examCard.innerHTML = `
+            <div class="w-16 h-16 mx-auto mb-4 bg-blue-100 rounded-full flex items-center justify-center">
+                <i class="fas fa-file-alt text-blue-500 text-2xl"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-800 text-center mb-2">${exam.name}</h3>
+            <p class="text-gray-600 text-center mb-4">${exam.description}</p>
+            <div class="flex justify-between text-sm text-gray-500 mb-4">
+                <span><i class="far fa-clock mr-1"></i> ${exam.time} phút</span>
+                <span><i class="far fa-question-circle mr-1"></i> ${exam.questions.length} câu</span>
+            </div>
+        `;
+
+                // 👉 Nếu là phần “Tư duy logic”, chuyển hướng sang file index.html
+                if (exam.name === 'Phần Vật Lí') {
+                    examCard.innerHTML += `
+                <button onclick="window.location.href='VatLi.html'" 
+                    class="bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-300 w-full">
+                    Bắt đầu làm bài
+                </button>
+            `;
+                
+                }
+                else if (exam.name === 'Phần Toán Học') {
+                    examCard.innerHTML += `
+                <button onclick="window.location.href='Toan.html'" 
+                    class="bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-300 w-full">
+                    Bắt đầu làm bài
+                </button>
+            `;
+                } else {
+                    examCard.innerHTML += `
+                <button onclick="startQuiz(${exam.id})" 
+                    class="bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-300 w-full">
+                    Bắt đầu làm bài
+                </button>
+            `;
+                }
+
+                examList.appendChild(examCard);
+            });
+        }
+
+        // Bắt đầu làm bài
+        function startQuiz(examId) {
+            // Tìm đề thi theo ID
+            let selectedExam = null;
+            for (const examType in sampleData.exams) {
+                selectedExam = sampleData.exams[examType].find(exam => exam.id === examId);
+                if (selectedExam) break;
+            }
+            
+            if (!selectedExam) return;
+            
+            currentExam = selectedExam;
+            currentQuestions = [...selectedExam.questions];
+            userAnswers = new Array(currentQuestions.length).fill(null);
+            currentQuestionIndex = 0;
+            timeLeft = selectedExam.time * 60; // chuyển đổi thành giây
+            
+            document.getElementById('exam-list-page').classList.add('hidden');
+            document.getElementById('quiz-page').classList.remove('hidden');
+            document.getElementById('quiz-title').textContent = selectedExam.name;
+            
+            startTimer();
+            displayQuestionNavigation();
+            displayCurrentQuestion();
+            updateNavigationButtons();
+        }
+
+        // Bắt đầu đồng hồ đếm ngược
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                document.getElementById('timer').textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    submitQuiz();
+                }
+            }, 1000);
+        }
+
+        // Hiển thị bảng điều hướng câu hỏi
+        function displayQuestionNavigation() {
+            const navigationContainer = document.getElementById('question-navigation');
+            navigationContainer.innerHTML = '';
+            
+            currentQuestions.forEach((_, index) => {
+                const navItem = document.createElement('div');
+                navItem.className = `question-nav-item ${index === currentQuestionIndex ? 'current' : userAnswers[index] !== null ? 'answered' : 'unanswered'}`;
+                navItem.textContent = index + 1;
+                navItem.onclick = () => goToQuestion(index);
+                
+                navigationContainer.appendChild(navItem);
+            });
+        }
+
+        // Hiển thị câu hỏi hiện tại
+        function displayCurrentQuestion() {
+            const questionContainer = document.getElementById('question-container');
+            const currentQuestion = currentQuestions[currentQuestionIndex];
+            
+            let optionsHTML = '';
+            
+            if (currentQuestion.type === 1) {
+                // Trắc nghiệm ABCD
+                currentQuestion.options.forEach((option, index) => {
+                    const isSelected = userAnswers[currentQuestionIndex] === option.charAt(0);
+                    optionsHTML += `
+                        <div class="option-item ${isSelected ? 'selected' : ''}" onclick="selectOption('${option.charAt(0)}')">
+                            ${option}
+                        </div>
+                    `;
+                });
+            } else if (currentQuestion.type === 2) {
+                // Đúng/Sai
+                currentQuestion.options.forEach(option => {
+                    const isSelected = userAnswers[currentQuestionIndex] === option;
+                    optionsHTML += `
+                        <div class="option-item ${isSelected ? 'selected' : ''}" onclick="selectOption('${option}')">
+                            ${option}
+                        </div>
+                    `;
+                });
+            } else {
+                // Điền đáp số
+                const currentAnswer = userAnswers[currentQuestionIndex] || '';
+                optionsHTML = `
+                    <div class="mb-4">
+                        <label class="block text-gray-700 font-medium mb-2">Nhập đáp án:</label>
+                        <input type="text" id="answer-input" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" value="${currentAnswer}" oninput="updateTextAnswer(this.value)">
+                    </div>
+                `;
+            }
+            
+            questionContainer.innerHTML = `
+                <div class="mb-6">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4">Câu ${currentQuestionIndex + 1}:</h2>
+                    <p class="text-gray-700 mb-4">${currentQuestion.content}</p>
+                    ${currentQuestion.image ? `<img src="${currentQuestion.image}" alt="Hình minh họa" class="mb-4 rounded-lg max-w-full">` : ''}
+                </div>
+                <div>
+                    ${optionsHTML}
+                </div>
+            `;
+            
+            // Hiển thị nút nộp bài nếu đã trả lời tất cả câu hỏi
+            const allAnswered = userAnswers.every(answer => answer !== null);
+            document.getElementById('submit-btn').classList.toggle('hidden', !allAnswered);
+        }
+
+        // Chọn đáp án (cho câu hỏi trắc nghiệm và Đúng/Sai)
+        function selectOption(option) {
+            userAnswers[currentQuestionIndex] = option;
+            displayQuestionNavigation();
+            displayCurrentQuestion();
+            updateNavigationButtons();
+        }
+
+        // Cập nhật đáp án (cho câu hỏi điền đáp số)
+        function updateTextAnswer(value) {
+            userAnswers[currentQuestionIndex] = value;
+            displayQuestionNavigation();
+            updateNavigationButtons();
+        }
+
+        // Cập nhật nút điều hướng
+        function updateNavigationButtons() {
+            document.getElementById('prev-btn').disabled = currentQuestionIndex === 0;
+            document.getElementById('next-btn').disabled = currentQuestionIndex === currentQuestions.length - 1;
+            
+            // Hiển thị nút nộp bài nếu đã trả lời tất cả câu hỏi
+            const allAnswered = userAnswers.every(answer => answer !== null);
+            document.getElementById('submit-btn').classList.toggle('hidden', !allAnswered);
+        }
+
+        // Chuyển đến câu hỏi trước
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                displayCurrentQuestion();
+                displayQuestionNavigation();
+                updateNavigationButtons();
+            }
+        }
+
+        // Chuyển đến câu hỏi tiếp theo
+        function nextQuestion() {
+            if (currentQuestionIndex < currentQuestions.length - 1) {
+                currentQuestionIndex++;
+                displayCurrentQuestion();
+                displayQuestionNavigation();
+                updateNavigationButtons();
+            }
+        }
+
+        // Chuyển đến câu hỏi cụ thể
+        function goToQuestion(index) {
+            currentQuestionIndex = index;
+            displayCurrentQuestion();
+            displayQuestionNavigation();
+            updateNavigationButtons();
+        }
+
+        // Nộp bài
+        function submitQuiz() {
+            clearInterval(timerInterval);
+            
+            // Tính điểm
+            let correctCount = 0;
+            currentQuestions.forEach((question, index) => {
+                if (userAnswers[index] === question.correctAnswer) {
+                    correctCount++;
+                }
+            });
+            
+            const score = (correctCount * 0.5).toFixed(1);
+            
+            // Chuyển đến trang kết quả
+            document.getElementById('quiz-page').classList.add('hidden');
+            document.getElementById('result-page').classList.remove('hidden');
+            
+            // Hiển thị kết quả
+            displayResults(correctCount, score);
+            
+            // Tạo nhận xét AI
+            generateAIFeedback(correctCount, score);
+        }
+
+        // Hiển thị kết quả
+        function displayResults(correctCount, score) {
+            const totalQuestions = currentQuestions.length;
+            const incorrectCount = totalQuestions - correctCount;
+            
+            document.getElementById('total-questions').textContent = totalQuestions;
+            document.getElementById('correct-answers').textContent = correctCount;
+            document.getElementById('incorrect-answers').textContent = incorrectCount;
+            document.getElementById('score').textContent = score;
+            
+            // Hiển thị biểu đồ
+            displayResultChart(correctCount, incorrectCount);
+            
+            // Hiển thị chi tiết từng câu hỏi
+            displayQuestionDetails();
+        }
+
+        // Hiển thị biểu đồ kết quả
+        function displayResultChart(correctCount, incorrectCount) {
+            const ctx = document.getElementById('result-chart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Câu đúng', 'Câu sai'],
+                    datasets: [{
+                        data: [correctCount, incorrectCount],
+                        backgroundColor: ['#10B981', '#EF4444'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Hiển thị chi tiết từng câu hỏi
+        function displayQuestionDetails() {
+            const container = document.getElementById('question-details');
+            container.innerHTML = '';
+            
+            currentQuestions.forEach((question, index) => {
+                const userAnswer = userAnswers[index];
+                const isCorrect = userAnswer === question.correctAnswer;
+                
+                const questionDetail = document.createElement('div');
+                questionDetail.className = `mb-6 p-4 rounded-lg border ${isCorrect ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50'}`;
+                
+                let answerStatus = '';
+                if (isCorrect) {
+                    answerStatus = '<span class="text-green-600 font-medium"><i class="fas fa-check mr-1"></i> Đúng</span>';
+                } else {
+                    answerStatus = `<span class="text-red-600 font-medium"><i class="fas fa-times mr-1"></i> Sai</span> (Đáp án đúng: ${question.correctAnswer})`;
+                }
+                
+                questionDetail.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="font-bold text-gray-800">Câu ${index + 1}</h3>
+                        ${answerStatus}
+                    </div>
+                    <p class="text-gray-700 mb-2">${question.content}</p>
+                    ${question.image ? `<img src="${question.image}" alt="Hình minh họa" class="mb-2 rounded-lg max-w-full" style="max-height: 200px;">` : ''}
+                    <p class="text-gray-700"><strong>Đáp án của bạn:</strong> ${userAnswer || 'Chưa trả lời'}</p>
+                    <div class="mt-2 p-3 bg-blue-50 rounded-lg">
+                        <p class="text-gray-700"><strong>Lời giải chi tiết:</strong> ${question.explanation}</p>
+                    </div>
+                `;
+                
+                container.appendChild(questionDetail);
+            });
+        }
+
+        // Tạo nhận xét AI
+        function generateAIFeedback(correctCount, score) {
+            const totalQuestions = currentQuestions.length;
+            const percentage = (correctCount / totalQuestions * 100).toFixed(1);
+            
+            let feedback = '';
+            let learningPath = '';
+            
+            if (percentage >= 80) {
+                feedback = `
+                    <p class="mb-3">Chúc mừng! Bạn đã hoàn thành bài thi với kết quả xuất sắc. Với ${correctCount}/${totalQuestions} câu trả lời đúng (${percentage}%), bạn đã chứng tỏ nắm vững kiến thức cần thiết.</p>
+                    <p class="mb-3">Điểm mạnh của bạn nằm ở khả năng phân tích và xử lý thông tin nhanh chóng. Hãy tiếp tục duy trì phong độ này trong các bài thi tiếp theo.</p>
+                `;
+                learningPath = `
+                    <p class="mb-3">Để tiếp tục cải thiện kết quả:</p>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>Luyện tập các dạng bài nâng cao để tăng tốc độ làm bài</li>
+                        <li>Thử sức với các đề thi có độ khó cao hơn</li>
+                        <li>Ôn tập lại các câu sai để tránh lặp lại sai lầm</li>
+                    </ul>
+                `;
+            } else if (percentage >= 60) {
+                feedback = `
+                    <p class="mb-3">Bạn đã hoàn thành bài thi với kết quả khá tốt. Với ${correctCount}/${totalQuestions} câu trả lời đúng (${percentage}%), bạn đã nắm được phần lớn kiến thức cơ bản.</p>
+                    <p class="mb-3">Tuy nhiên, vẫn còn một số lỗ hổng kiến thức cần được khắc phục. Hãy tập trung vào các dạng bài mà bạn thường xuyên mắc lỗi.</p>
+                `;
+                learningPath = `
+                    <p class="mb-3">Lộ trình học tập đề xuất:</p>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>Ôn tập kỹ các chủ đề mà bạn đã làm sai trong bài thi này</li>
+                        <li>Luyện tập thêm các dạng bài tương tự để cải thiện kỹ năng</li>
+                        <li>Phân bổ thời gian hợp lý hơn khi làm bài</li>
+                    </ul>
+                `;
+            } else {
+                feedback = `
+                    <p class="mb-3">Kết quả bài thi của bạn còn nhiều điểm cần cải thiện. Với ${correctCount}/${totalQuestions} câu trả lời đúng (${percentage}%), bạn cần ôn tập lại các kiến thức cơ bản.</p>
+                    <p class="mb-3">Đừng nản lòng! Đây là cơ hội để bạn nhận ra các điểm yếu và tập trung khắc phục chúng. Hãy bắt đầu với các kiến thức nền tảng trước khi chuyển sang phần nâng cao.</p>
+                `;
+                learningPath = `
+                    <p class="mb-3">Lộ trình học tập đề xuất:</p>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>Ôn tập lại toàn bộ kiến thức cơ bản</li>
+                        <li>Làm các bài tập đơn giản trước để xây dựng nền tảng</li>
+                        <li>Thực hành thường xuyên với các đề thi mẫu</li>
+                        <li>Tìm hiểu các phương pháp làm bài hiệu quả</li>
+                    </ul>
+                `;
+            }
+            
+            document.getElementById('ai-feedback').innerHTML = feedback;
+            document.getElementById('learning-path').innerHTML = learningPath;
+        }
+
+        // Quay lại trang chủ
+        function goBackToHome() {
+            document.getElementById('exam-list-page').classList.add('hidden');
+            document.getElementById('home-page').classList.remove('hidden');
+        }
+
+        // Quay lại danh sách đề thi
+        function goBackToExamList() {
+            document.getElementById('quiz-page').classList.add('hidden');
+            document.getElementById('result-page').classList.add('hidden');
+            document.getElementById('exam-list-page').classList.remove('hidden');
+            
+            // Dừng đồng hồ nếu đang chạy
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        // Khởi tạo ứng dụng
+        window.onload = function() {
+            initializeSampleData();
+        };
+    </script>
+</body>
+</html>
